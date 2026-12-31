@@ -212,10 +212,10 @@ footer li a:hover{color:var(--ink)}
   .hero{padding-top:170px}
 }
 
-.meet{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;margin-top:64px;align-items:stretch}
+.meet{display:grid;gap:20px;margin-top:64px}
 .meet .sheet{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line2);background:#101725}
-.meet .sheet img{display:block;width:100%;height:100%;object-fit:cover}
-.legs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.meet .sheet img{display:block;width:100%;height:auto}
+.legs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .legcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;transition:border-color .2s,transform .2s}
 .legcard:hover{border-color:var(--line2);transform:translateY(-3px)}
 .legcard .no{font-size:12px;color:var(--sky);letter-spacing:.14em}
@@ -299,7 +299,7 @@ footer li a:hover{color:var(--ink)}
   border-radius:999px;padding:9px 16px;font-size:13px;color:var(--muted);opacity:0;transition:opacity .4s;pointer-events:none}
 #startle.show{opacity:1}
 #startle b{color:var(--ink)}
-@media(max-width:900px){.meet{grid-template-columns:1fr}}
+@media(max-width:900px){.legs{grid-template-columns:1fr 1fr}}
 @media(max-width:1290px){#thread,#threadSpider{display:none}} /* no free margin for it */
 @media (prefers-reduced-motion:reduce){#spiderLayer .sp img{animation:none}.hero>*{transition:none}}
 
@@ -459,7 +459,7 @@ footer li a:hover{color:var(--ink)}
       <b>every leg on a different thread</b>, feeling every vibration, moving only when it matters.
       The spiders on this page? They work here. Try to catch one.</p>
     <div class="meet">
-      <div class="sheet rv"><img src="assets/spider/sheet.jpg" alt="Lycosa spider character sheet — front, side, back, underside and top views" loading="lazy"></div>
+      <div class="sheet rv"><img data-shot="bugs" width="1775" height="746" alt="" loading="lazy"></div>
       <div class="legs">
         <div class="legcard rv"><div class="no">LEG 01</div><h3>Sessions</h3><p>Agent chats side by side, each on its own folder.</p></div>
         <div class="legcard rv"><div class="no">LEG 02</div><h3>Models</h3><p>Plans, keys and local models in one list.</p></div>
@@ -599,6 +599,7 @@ const LYCOSA = {
     workflows: { src: 'assets/shots/workflows.webp', alt: 'The Workflows page with four agents on a board' },
     bots:      { src: 'assets/shots/bots.webp',      alt: 'The Bot page with four bots' },
     knowledge: { src: 'assets/shots/knowledge.webp', alt: 'The Knowledge page with a collection of documents' },
+    bugs:      { src: 'assets/shots/bug-hunting.webp', alt: 'A bug bounty hunting workflow on the board in Lycosa: seven agents, each one hands its answer to the next' }, // under "Meet Lycosa"; taken by hand, tools/copy-from-app.mjs does not copy it
   },
 
   /* ---------- 5. FEATURE CARDS ----------

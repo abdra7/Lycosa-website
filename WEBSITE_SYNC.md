@@ -33,7 +33,7 @@ Only released features belong on the website. A feature that is still in a sprin
 | Bot templates | Data 9 `bots.templates` |
 | Example sessions, answers, models | Data 9 `cli`, `models` |
 | Example workflow, documents, usage | Data 9 `workflow`, `knowledge`, `usage` |
-| The real screenshots | Files in `site/assets/shots/`, names and descriptions in data 4 `shots` |
+| The real screenshots | Files in `site/assets/shots/`, names and descriptions in data 4 `shots`. `bug-hunting.webp` is taken by hand in the app (Workflows, bug-bounty-hunting); the tool does not copy it. |
 | FAQ (price, users, sandbox, signing) | Data 7 `faq`. When the installers are signed, change the answer about the warning. |
 | Download, guide, other links | Data 3 `links`. The download link always opens the newest release, so it stays. |
 | The window frame of the app | Look at `desktop-tauri/src-tauri/tauri.conf.json` and `src/appearance.rs` in the app. The frames are in `site/index.html`, style "the window of each system". |
