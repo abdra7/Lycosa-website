@@ -8,7 +8,7 @@
 const layer = document.getElementById('spiderLayer');
 const conf = LYCOSA.spider;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const asked = new URLSearchParams(location.search).get('spider'); // to try it: ?spider=3d or ?spider=pictures
+const asked = new URLSearchParams(location.search).get('spider'); // to try it: ?spider=real, ?spider=3d or ?spider=pictures
 const want3d = asked ? asked !== 'pictures' : conf.use3d && !navigator.connection?.saveData; // the visitor's phone saves data
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -249,7 +249,7 @@ function tick(now) {
 async function start() {
   const first = !location.hash && scrollY < 40 && !still;
   if (first) document.body.classList.add('opening');
-  const three = want3d && window.WebGL2RenderingContext ? import('./spider/spider3d.js').then((m) => m.make(layer, conf.model)).catch((e) => { console.info('The 3D spider could not start, so the pictures are shown:', e.message); return null; }) : null;
+  const three = want3d && window.WebGL2RenderingContext ? import('./spider/spider3d.js').then((m) => m.make(layer, conf.model, conf.fur, { real: 'real', '3d': 'light' }[asked])).catch((e) => { console.info('The 3D spider could not start, so the pictures are shown:', e.message); return null; }) : null;
   // the page never waits long for the spider
   const ready = three ? await Promise.race([three, wait(first ? conf.waitMs : 0).then(() => 'late')]) : null;
   look();
@@ -269,6 +269,7 @@ async function start() {
   if (first && !(three && ready === 'late')) void opening(all[0]); else document.body.classList.remove('opening');
   requestAnimationFrame(tick);
   new ResizeObserver(() => { clearTimeout(look.t); look.t = setTimeout(look, 160); }).observe(document.body);
+  document.addEventListener('transitionend', (e) => { if (e.propertyName === 'transform' && e.target.classList?.contains('rv')) { clearTimeout(look.t); look.t = setTimeout(look, 60); } }); // a part of the page has moved to its place
   setInterval(() => { if (!document.hidden) look(); }, 2500);
 }
 start().catch((e) => { document.body.classList.remove('opening'); console.info('Spiders:', e.message); });
@@ -280,5 +281,5 @@ const ride = () => { const p = scrollY / (root.scrollHeight - innerHeight || 1);
 addEventListener('scroll', ride, { passive: true }); ride();
 
 /* for tests in the browser's console */
-window.LYCOSA_SPIDERS = { actors, look, roomAt };
+window.LYCOSA_SPIDERS = { actors, look, roomAt, kind: () => body.kind?.() ?? 'pictures' };
 })();

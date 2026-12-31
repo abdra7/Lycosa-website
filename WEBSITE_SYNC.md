@@ -15,7 +15,7 @@ Only released features belong on the website. A feature that is still in a sprin
 | `site/assets/demo.js` | The pages of the demo |
 | `site/assets/site.js` | Builds the page from the data, and the Windows, macOS, Linux window |
 | `site/assets/spider.js` | What the spiders do |
-| `tools/` | Two helpers for an update, and the source of the 3D spider |
+| `tools/` | Two helpers for an update, and the source of the 3D spider and its hair |
 
 ## What changed in the app, and where to change it here
 
@@ -37,7 +37,7 @@ Only released features belong on the website. A feature that is still in a sprin
 | FAQ (price, users, sandbox, signing) | Data 7 `faq`. When the installers are signed, change the answer about the warning. |
 | Download, guide, other links | Data 3 `links`. The download link always opens the newest release, so it stays. |
 | The window frame of the app | Look at `desktop-tauri/src-tauri/tauri.conf.json` and `src/appearance.rs` in the app. The frames are in `site/index.html`, style "the window of each system". |
-| The spider | Data 8 `spider`. The pictures for browsers without 3D are in `site/assets/spider/sprites/`. A new model: put the `.glb` into `site/assets/spider/` under a **new name** and write the name there. |
+| The spider | Data 8 `spider`. There are three: the one with **real hairs** for strong computers (`spider-fur.bin`), the **light 3D** one for the others and phones (`.glb`), and **pictures** for browsers without 3D (`sprites/`). The page measures the speed and chooses. To see one: add `?spider=real`, `?spider=3d` or `?spider=pictures` to the address. A new model: put the `.glb` into `site/assets/spider/` under a **new name**, write the name there, and make its hair with `python3 tools/spider_fur.py`. After a change in `tools/*.src.js`, run `sh tools/build-spider.sh`. |
 
 ## The steps for an update
 
@@ -72,5 +72,6 @@ Start it with `npx serve site` and open the address that it shows. A double clic
 - [ ] Demo: open every page of the menu; approve and reject a change; run the workflow; stop and start a bot; search in Knowledge
 - [ ] On a phone, or in a narrow window: nothing goes over the edge, and every button can be pressed
 - [ ] The spider runs away from the mouse, and never stands on a text or a button
+- [ ] A strong computer shows the spider with real hairs (the browser's console says `Spider: real hairs`), and nothing is slow
 - [ ] The download link opens the newest release
 - [ ] The first lines of this file and `matchedTo` have the new version
