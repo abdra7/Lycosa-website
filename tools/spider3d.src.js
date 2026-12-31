@@ -143,15 +143,15 @@ export async function make(layer, model, furFile = '', kind = '') {
       b.g.rotation.set(b.lean, b.yaw, 0, 'XYZ');
       b.g.scale.setScalar(scale); b.scale = scale;
       if (quality) sizeFur(b, scale);
-      const name = CLIP[a.do] ?? 'idle';
+      const name = a.do === 'show' ? a.act ?? 'idle' : CLIP[a.do] ?? 'idle';
       if (b.now !== name) {
         const next = b.clips[name].reset().play();
         if (b.now) next.crossFadeFrom(b.clips[b.now], name === 'flee' ? 0.15 : 0.3, false);
         b.now = name;
       }
-      b.clips[name].timeScale = moves ? MathUtils.clamp(a.speed / (SPEED[name] * scale), 0.5, 3) : a.do === 'show' ? 0.35 : 1;
+      b.clips[name].timeScale = moves ? MathUtils.clamp(a.speed / (SPEED[name] * scale), 0.5, 3) : a.do === 'show' ? a.rate ?? 1 : 1;
       b.mixer.update(dt);
-      if (moves || a.do === 'groom' || a.do === 'look') { b.hx *= 0.9; b.hy *= 0.9; } else {
+      if (moves || a.do === 'groom' || a.do === 'look' || a.act) { b.hx *= 0.9; b.hy *= 0.9; } else {
         b.g.getWorldQuaternion(group);
         const seen = mouse.t > 0;
         v.set(seen ? mouse.x - a.x : 0, seen ? y - mouse.y : 0, 420).applyQuaternion(q.copy(group).invert());

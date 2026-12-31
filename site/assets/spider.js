@@ -100,7 +100,7 @@ const pictures = {
     a.el.style.display = a.on ? '' : 'none';
     if (!a.on) return;
     const moves = a.do === 'walk' || a.do === 'flee', up = Math.abs(Math.sin(a.dir)) > 0.75;
-    const pose = moves ? (up || a.do === 'flee' ? 'top' : 'side') : a.do === 'look' ? ['three', 'front', 'side'][Math.floor(performance.now() / 700) % 3] : a.do === 'groom' ? 'three' : 'front';
+    const pose = moves ? (up || a.do === 'flee' ? 'top' : 'side') : (a.act ?? a.do) === 'look' ? ['three', 'front', 'side'][Math.floor(performance.now() / 700) % 3] : (a.act ?? a.do) === 'groom' ? 'three' : 'front';
     if (a.pose !== pose) a.img.src = PIC(a.pose = pose);
     const w = a.r * (pose === 'top' ? 1.35 : 1.9), turn = pose === 'top' ? a.dir * 57.3 + 90 : 0, flip = pose === 'side' && Math.cos(a.dir) > 0 ? -1 : 1;
     a.el.style.width = `${w}px`;
@@ -206,14 +206,39 @@ addEventListener('pointerdown', (e) => {
   }
 }, { passive: true });
 
-/* ---------- the opening: it stands in front of you, freezes, and runs ---------- */
+/* ---------- the opening: it stands in front of you for 3 seconds, looks around, rubs its front legs, and runs ---------- */
 const root = document.documentElement;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-async function opening(hero) {
-  const big = Math.min(innerWidth * 0.36, innerHeight * 0.34, 330);
+/** Waits, but counts only the time in which the visitor sees the page. True: the visitor wants to go on already. */
+let hurry = false;
+async function watch(ms) {
+  for (let t = performance.now(); ms > 0 && !hurry;) { await wait(Math.min(40, ms)); const now = performance.now(); if (!document.hidden) ms -= now - t; t = now; }
+}
+const bigSize = () => Math.min(innerWidth * 0.36, innerHeight * 0.34, 330);
+/** The first picture of the opening, until the 3D spider is loaded. */
+function firstPicture() {
+  const el = document.createElement('div'), w = bigSize() * 2.6;
+  el.className = 'first'; el.style.cssText = `width:${w}px;left:${innerWidth / 2 - w / 2}px;top:${innerHeight * 0.55 - w / 2}px`;
+  el.innerHTML = `<img src="${conf.first}" alt="">`;
+  layer.append(el); layer.classList.add('front');
+  return (now) => { if (now) el.remove(); else { el.style.opacity = 0; setTimeout(() => el.remove(), 260); } };
+}
+async function opening(hero, visible) {
+  const go = () => { hurry = true; }, signs = ['wheel', 'touchmove', 'keydown', 'pointerdown'];
+  for (const s of signs) addEventListener(s, go, { passive: true, once: true });
+  const big = bigSize(), all = conf.stayMs;
   Object.assign(hero, { on: true, do: 'show', x: innerWidth / 2, y: innerHeight * 0.55, r: big, dir: Math.PI / 2 });
   layer.classList.add('front');
-  await wait(820);
+  hero.act = 'look'; hero.rate = 0;
+  await visible; // the time starts when the spider is really on the screen
+  hero.rate = 4000 / (all * 0.58); // the whole look to both sides
+  await watch(all * 0.58);
+  hero.act = 'groom'; hero.rate = 2050 / (all * 0.38);
+  await watch(all * 0.38);
+  hero.rate = 0; // it has noticed you
+  await watch(all * 0.04);
+  hero.act = null;
+  for (const s of signs) removeEventListener(s, go);
   // it gets smaller while it runs: from in front of the page onto the page
   const small = size(), t0 = performance.now();
   mouse.t = 0;
@@ -251,6 +276,7 @@ async function start() {
   if (first) document.body.classList.add('opening');
   const three = want3d && window.WebGL2RenderingContext ? import('./spider/spider3d.js').then((m) => m.make(layer, conf.model, conf.fur, { real: 'real', '3d': 'light' }[asked])).catch((e) => { console.info('The 3D spider could not start, so the pictures are shown:', e.message); return null; }) : null;
   // the page never waits long for the spider
+  const hide = first && three ? firstPicture() : null;
   const ready = three ? await Promise.race([three, wait(first ? conf.waitMs : 0).then(() => 'late')]) : null;
   look();
   const all = [spider(1)];
@@ -258,7 +284,7 @@ async function start() {
   const use = (b) => { for (const a of actors) if (a.el) { a.el.remove(); a.el = null; } body = b; actors.forEach((a) => b.add(a)); };
   if (ready && ready !== 'late') use(ready);
   else if (!three) use(pictures);
-  else { document.body.classList.remove('opening'); three.then((b) => { use(b ?? pictures); all.forEach((a, i) => { a.on = false; a.until = performance.now() + 400 + i * 900; }); }); body = { add() {}, draw() {}, frame() {} }; }
+  else { hide?.(true); layer.classList.remove('front'); document.body.classList.remove('opening'); three.then((b) => { use(b ?? pictures); all.forEach((a, i) => { a.on = false; a.until = performance.now() + 400 + i * 900; }); }); body = { add() {}, draw() {}, frame() {} }; }
   if (still) { // no movement: one spider sits in an empty place
     if (three && ready === 'late') await three;
     const sit = () => { look(); const a = all[0]; place.for = a; a.r = size(); const p = place(a.r, { x: innerWidth / 2, y: scrollY + innerHeight / 2 }); all.forEach((x) => { x.on = false; }); if (p) Object.assign(a, { x: p.x, y: p.y, on: true, do: 'peek' }); all.forEach((x) => body.draw(x, mouse, 0)); body.frame(0, actors); };
@@ -266,7 +292,8 @@ async function start() {
     return;
   }
   all.slice(1).forEach((a, i) => { a.until = performance.now() + 2600 + i * 1700; });
-  if (first && !(three && ready === 'late')) void opening(all[0]); else document.body.classList.remove('opening');
+  const visible = new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => { hide?.(!ready); r(); }))));
+  if (first && !(three && ready === 'late')) void opening(all[0], visible); else document.body.classList.remove('opening');
   requestAnimationFrame(tick);
   new ResizeObserver(() => { clearTimeout(look.t); look.t = setTimeout(look, 160); }).observe(document.body);
   document.addEventListener('transitionend', (e) => { if (e.propertyName === 'transform' && e.target.classList?.contains('rv')) { clearTimeout(look.t); look.t = setTimeout(look, 60); } }); // a part of the page has moved to its place

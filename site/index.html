@@ -15,6 +15,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/logo.jpg">
+<link rel="preload" as="image" href="assets/spider/first.webp">
 <style>
 :root{
   --bg:#0f1522; --bg2:#161e30; --card:#1a2438; --card2:#2a3752;
@@ -290,6 +291,8 @@ footer li a:hover{color:var(--ink)}
 #spiderLayer .sp img{display:block;width:100%;height:auto;animation:bob 1.6s ease-in-out infinite alternate}
 #spiderLayer .sp.run img{animation-duration:.24s}
 @keyframes bob{from{transform:translateY(0) rotate(-1.2deg)}to{transform:translateY(-4px) rotate(1.2deg)}}
+#spiderLayer .first{position:absolute;transition:opacity .25s}
+#spiderLayer .first img{display:block;width:100%}
 #spiderLayer .baby{position:absolute;will-change:transform,opacity}
 #spiderLayer .baby img{display:block;width:100%}
 /* the opening: the first words come when the spider runs away */
@@ -656,8 +659,10 @@ const LYCOSA = {
      fur: the separate hairs for strong computers. The page measures the speed and
      shows weaker computers and phones the light 3D spider (model).
      To see one of them: open the page with ?spider=real, ?spider=3d or ?spider=pictures.
+     first: its picture for the opening, until the 3D spider is loaded.
+     stayMs: how long it stays in front of the visitor before it runs.
      waitMs: how long the opening waits for the 3D spider before the words come. */
-  spider: { use3d: true, model: 'assets/spider/lycosa-spider-v2.glb', fur: 'assets/spider/spider-fur.bin', baby: 'assets/spider/baby.webp', waitMs: 2200 },
+  spider: { use3d: true, model: 'assets/spider/lycosa-spider-v2.glb', fur: 'assets/spider/spider-fur.bin', baby: 'assets/spider/baby.webp', first: 'assets/spider/first.webp', stayMs: 3000, waitMs: 5000 },
 
   /* ---------- 9. THE INTERACTIVE DEMO ----------
      A copy of the app's pages with example data. Icons are the app's icon names.

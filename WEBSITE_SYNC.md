@@ -37,7 +37,7 @@ Only released features belong on the website. A feature that is still in a sprin
 | FAQ (price, users, sandbox, signing) | Data 7 `faq`. When the installers are signed, change the answer about the warning. |
 | Download, guide, other links | Data 3 `links`. The download link always opens the newest release, so it stays. |
 | The window frame of the app | Look at `desktop-tauri/src-tauri/tauri.conf.json` and `src/appearance.rs` in the app. The frames are in `site/index.html`, style "the window of each system". |
-| The spider | Data 8 `spider`. There are three: the one with **real hairs** for strong computers (`spider-fur.bin`), the **light 3D** one for the others and phones (`.glb`), and **pictures** for browsers without 3D (`sprites/`). The page measures the speed and chooses. To see one: add `?spider=real`, `?spider=3d` or `?spider=pictures` to the address. A new model: put the `.glb` into `site/assets/spider/` under a **new name**, write the name there, and make its hair with `python3 tools/spider_fur.py`. After a change in `tools/*.src.js`, run `sh tools/build-spider.sh`. |
+| The spider | Data 8 `spider`. There are three: the one with **real hairs** for strong computers (`spider-fur.bin`), the **light 3D** one for the others and phones (`.glb`), and **pictures** for browsers without 3D (`sprites/`). The page measures the speed and chooses. To see one: add `?spider=real`, `?spider=3d` or `?spider=pictures` to the address. How long it stays in the opening: `stayMs` (3000 = 3 seconds). A new model: put the `.glb` into `site/assets/spider/` under a **new name**, write the name there, and make its hair with `python3 tools/spider_fur.py`. After a change in `tools/*.src.js`, run `sh tools/build-spider.sh`. |
 
 ## The steps for an update
 
