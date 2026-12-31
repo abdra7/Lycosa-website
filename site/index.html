@@ -307,7 +307,8 @@ footer li a:hover{color:var(--ink)}
 #startle.show{opacity:1}
 #startle b{color:var(--ink)}
 @media(max-width:900px){.legs{grid-template-columns:1fr 1fr}}
-@media(max-width:1290px){#thread,#threadSpider{display:none}} /* no free margin for it */
+@media(max-width:1290px){#thread{left:16px}#threadSpider{left:4px;width:26px}} /* laptops with an enlarged screen: a narrow margin */
+@media(max-width:1239px){#thread,#threadSpider{display:none}} /* no free margin for it */
 @media (prefers-reduced-motion:reduce){#spiderLayer .sp img{animation:none}.hero>*{transition:none}}
 
 .webpill{transition:opacity .25s}.webpill.away{opacity:0;pointer-events:none}
