@@ -78,7 +78,8 @@ h1 .dim{color:var(--meta)}
 
 
 /* sections */
-section{position:relative;z-index:1;padding:170px 0 0}
+section{position:relative;z-index:1}
+section.wrap{padding-top:150px}
 h2{font-size:clamp(36px,5.2vw,68px);line-height:1.06;letter-spacing:-.03em;font-weight:560;max-width:860px}
 h2 .dim{color:var(--meta)}
 .sub{font-size:20px;line-height:1.55;color:var(--muted);max-width:680px;margin-top:20px}
@@ -204,7 +205,7 @@ footer li a:hover{color:var(--ink)}
   .plane,.bento,.faq{grid-template-columns:1fr}
   .changes{grid-template-columns:1fr 1fr}
   .foot-grid{grid-template-columns:1fr 1fr}
-  section{padding-top:110px}
+  section.wrap{padding-top:100px}
   .ghost{display:none}
   .blurfield{padding:24px;min-height:0}
   .approve{margin:24px auto}
@@ -223,9 +224,10 @@ footer li a:hover{color:var(--ink)}
 .legcard p{color:var(--muted);font-size:13.5px;line-height:1.55}
 
 
-/* ===== the window of each system (hero and demo share it) ===== */
+/* ===== the window of each system (the demo and the real picture share it) ===== */
 .os-row,.demo-row{display:flex;justify-content:center;margin:64px 0 16px}
-.demo-row{justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:44px}
+.demo-row{justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+#demo{scroll-margin-top:86px}
 .os-switch{display:inline-flex;padding:4px;border:1px solid var(--line2);border-radius:999px;background:#0b101c}
 .os-switch button{border:0;background:none;color:var(--muted);font:600 14px/1 var(--font);min-height:36px;padding:0 18px;border-radius:999px;cursor:pointer}
 .os-switch button:hover{color:var(--ink)}
@@ -265,7 +267,8 @@ footer li a:hover{color:var(--ink)}
 .demo-tag{border:1px solid rgba(245,180,84,.5);color:var(--pink);border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:600}
 .demo-foot{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:15px}
 @media(max-width:700px){
-  .os-row{margin-top:44px}
+  .os-row,.demo-row{margin-top:44px}
+  .demo-row .note{display:none}
   .hero.wrap{padding-left:20px;padding-right:20px}
   .hero h1{margin-left:-16px;margin-right:-16px}
   .os-switch button{padding:0 14px;min-height:42px}
@@ -321,8 +324,8 @@ footer li a:hover{color:var(--ink)}
   <div class="wrap nav">
     <a class="brand" href="#"><img src="assets/logo.jpg" alt="Lycosa logo">Lycosa</a>
     <nav>
-      <a href="#control">Control plane</a>
       <a href="#demo">Demo</a>
+      <a href="#control">Control plane</a>
       <a href="#features">Features</a>
       <a href="#releases">Releases</a>
       <a href="#faq">FAQ</a>
@@ -349,9 +352,16 @@ footer li a:hover{color:var(--ink)}
     </div>
     <div class="trust"><span>Free &amp; MIT licensed</span><span>No Lycosa server</span><span>Keys encrypted locally</span></div>
 
-    <div class="os-row rv"><div data-os-switch></div></div>
-    <div class="osw rv" id="heroWindow" data-os-window><img class="shot" data-shot="hero" width="1904" height="1190" alt=""></div>
-    <p style="margin-top:18px"><span class="note">↑ the real app, not a mockup</span></p>
+    <!-- INTERACTIVE DEMO (built from LYCOSA.demo by assets/demo.js). It is part of the hero, so the opening hides it too. -->
+    <div id="demo">
+      <div class="demo-row rv">
+        <span class="demo-tag">Interactive demo</span>
+        <span class="note">click around, it works like the app ↓</span>
+        <div data-os-switch></div>
+      </div>
+      <div class="osw rv" id="demoWindow" data-os-window><div id="demoApp"><p class="demo-wait">Loading the demo…</p></div></div>
+      <div class="demo-foot rv"><span>A copy of Lycosa <span data-version></span> with example data. <b>Nothing runs and nothing is sent.</b></span></div>
+    </div>
   </div>
 
   <!-- NEEDS YOU -->
@@ -419,18 +429,12 @@ footer li a:hover{color:var(--ink)}
     </div>
   </section>
 
-  <!-- INTERACTIVE DEMO (built from LYCOSA.demo by assets/demo.js) -->
-  <section class="wrap" id="demo">
-    <h2 class="rv">Click around.<br><span class="dim">It works like the app.</span></h2>
-    <p class="sub rv">A copy of Lycosa <span data-version></span> with example data. Open a session, approve a change, run a workflow.
-      <b>Nothing runs and nothing is sent.</b></p>
-    <div class="demo-row rv">
-      <span class="demo-tag">Interactive demo</span>
-      <div data-os-switch></div>
-    </div>
-    <div class="osw rv" id="demoWindow" data-os-window><div id="demoApp"><p class="demo-wait">Loading the demo…</p></div></div>
-    <div class="demo-foot rv"><span>This is a demo with example data. Download Lycosa for the real thing.</span>
-      <a class="btn btn-white btn-sm" data-link="download" href="https://github.com/abdra7/Lycosa/releases/latest">⬇ Download Lycosa</a></div>
+  <!-- THE REAL APP (a real screenshot) -->
+  <section class="wrap" id="app">
+    <h2 class="rv">This is the real app.<br><span class="dim">Not a mockup.</span></h2>
+    <p class="sub rv">The CLI page with four sessions side by side, each on its own folder.</p>
+    <div class="os-row rv"><div data-os-switch></div></div>
+    <div class="osw rv" id="appWindow" data-os-window><img class="shot" data-shot="app" width="1904" height="1190" alt="" loading="lazy"></div>
   </section>
 
   <!-- FEATURES -->
@@ -594,7 +598,7 @@ const LYCOSA = {
   /* ---------- 4. THE REAL SCREENSHOTS ----------
      Real pictures of the app, never drawn. Files: site/assets/shots/ */
   shots: {
-    hero:      { src: 'assets/shots/cli.webp',       alt: 'The CLI page of Lycosa with four sessions side by side' },
+    app:       { src: 'assets/shots/cli.webp',       alt: 'The CLI page of Lycosa with four sessions side by side' },
     cli:       { src: 'assets/shots/cli.webp',       alt: 'CLI sessions in Lycosa' },
     workflows: { src: 'assets/shots/workflows.webp', alt: 'The Workflows page with four agents on a board' },
     bots:      { src: 'assets/shots/bots.webp',      alt: 'The Bot page with four bots' },

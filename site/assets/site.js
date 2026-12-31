@@ -107,7 +107,7 @@ $('#acc').addEventListener('click', (e) => {
 });
 
 /* the status pill makes room for the demo */
-new IntersectionObserver(([e]) => $('#webpill').classList.toggle('away', e.isIntersecting), { rootMargin: '-60px 0px -80% 0px' }).observe($('#demoWindow'));
+new IntersectionObserver(([e]) => $('#webpill').classList.toggle('away', e.isIntersecting), { rootMargin: '-60px 0px -80% 0px' }).observe($('#demo'));
 
 /* the web in the background */
 const cv = $('#webCanvas'), ctx = cv.getContext('2d');
