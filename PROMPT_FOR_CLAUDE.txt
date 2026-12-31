@@ -1,0 +1,70 @@
+TASK: Add the Lycosa spider as a living game NPC to this website.
+
+Files you have:
+- index.html — the complete Lycosa landing page (single self-contained file,
+  deep-navy Lycosa colors). It already has placeholder spiders made from
+  storyboard sprite cutouts with a basic NPC state machine. REPLACE those
+  sprites with the real spider described below; keep the rest of the page,
+  its design, copy, and sections exactly as they are.
+- spider-storyboard.jpg + lycosa-logo.png — what the spider must look like:
+  a realistic blue-grey furry wolf spider, big glossy black eyes, electric-blue
+  rim light. It must match the logo. No cartoon, no cute mascot.
+
+STEP 1 — Build the spider (Blender)
+- Model it in Blender (MCP or Python scripting), rig it with bones
+  (body, head, 3 bones per leg), fur look via material/texture
+  (no hair particles — they don't export to web).
+- Animations, named exactly: idle, walk, flee, look, groom. Loopable, in-place.
+- Export lycosa-spider.glb, web-optimized (< 5 MB, textures ≤ 1024px).
+- Show me preview renders first. If it doesn't look like the logo, say so
+  honestly and iterate — do not ship a cartoon.
+
+STEP 2 — The opening scene (most important)
+When the visitor first opens the page, the spider is RIGHT IN FRONT of them:
+large, center screen, facing the visitor, looking at them — like it was
+caught in the open. It freezes for a beat (~0.8s, idle/look animation,
+eyes on the visitor), then panics and FLEES (flee animation, fast) to a
+corner/edge perch as the hero headline lands. That startle moment is the
+whole point — make it feel alive, not like a loading animation.
+
+STEP 3 — NPC behavior after the opening
+From then on it lives on the page like a zombie-game NPC, deciding for itself:
+- peek: watches the visitor from its perch, head tracks the cursor
+- look: glances left/right randomly
+- wander: slow random walk to random points on the page (walk animation,
+  speed matched to movement, body turns toward direction)
+- groom: pauses, minds its own business
+- flee: if the cursor/touch gets close, it startles and runs away, then
+  settles somewhere new and peeks again
+- click/tap on it: baby spiders scatter + "spiders startled" counter
+- Smaller companion spiders with independent random cycles are welcome.
+- A silk thread grows down the left edge on scroll, tiny spider riding it.
+
+STEP 4 — Interactive Lycosa UI demo (static, clickable)
+Also add a section where the visitor feels like they are USING Lycosa:
+a faithful static replica of the real Lycosa interface — you know this
+project completely, so use its actual screens, layout, and dark UI style
+(CLI sessions, models/providers, workflows, knowledge/RAG, agents, bots).
+It is a front-end demo only: no backend, no real models, no real data.
+But it must be CLICKABLE like the real app:
+- Sidebar/tabs switch between the main areas (Sessions/CLI, Workflows,
+  Knowledge, Agents, Bots, Models).
+- Buttons respond: open a session, switch models, press run on a workflow
+  and watch its nodes light up step by step with fake logs/results,
+  approve/reject an agent action, toggle a bot on/off.
+- Sample content should feel real (session names, token counts, statuses),
+  clearly a demo, with a small "interactive demo — download Lycosa for the
+  real thing" note and a download CTA.
+- Keep it smooth on mobile: the demo window scales, tabs remain tappable.
+The spider NPC may wander over this section too, but must never block clicks.
+
+TECH RULES
+- Three.js, one WebGL canvas overlaid on the page, pointer-events only on
+  the spider itself; never block buttons, text selection, or scrolling.
+- Keep index.html a single self-contained file ready for Cloudflare Pages
+  (embed the GLB as base64 if size allows, otherwise a sibling .glb file
+  and tell me). Pause rendering when the tab is hidden. Respect
+  prefers-reduced-motion. Must work on mobile (tap = flee).
+- Fallback: if WebGL fails, keep the existing sprite spiders.
+- Do NOT commit, push, upload, or deploy anything. Hand me back the finished
+  folder/zip and a short report of what you verified and what you could not.

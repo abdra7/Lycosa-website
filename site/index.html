@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lycosa — One local control plane for your AI</title>
+<meta name="description" content="Lycosa is a local-first desktop app that brings your AI sessions, models, files, and bots into one control plane. Bring the plans and keys you already have. MIT open source.">
+<meta property="og:title" content="Lycosa — One local control plane for your AI sessions, models, files, and bots">
+<meta property="og:description" content="Stop juggling AI plans, API keys, and local models in ten windows. Lycosa runs them side by side, on your computer, with approvals and Undo.">
+<meta property="og:type" content="website">
+<!-- SHARE PICTURE: Facebook, X and WhatsApp need a full address here. When the website has its address,
+     write it in front, for example https://lycosa.pages.dev/assets/share.jpg (WEBSITE_SYNC.md, step 7). -->
+<meta property="og:image" content="assets/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/logo.jpg">
+<style>
+:root{
+  --bg:#0f1522; --bg2:#161e30; --card:#1a2438; --card2:#2a3752;
+  --ink:#f3f6fc; --muted:#9aa8c3; --meta:#6f7f9e;
+  --line:rgba(168,199,250,.14); --line2:rgba(168,199,250,.26);
+  --mint:#5eead4; --sky:#7fb0ff; --pink:#f5b454; --violet:#a78bfa;
+  --radius:26px; --wrap:1180px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+::selection{background:var(--mint);color:#0f1522}
+
+/* spotlight from top */
+.spot{position:fixed;top:0;left:50%;transform:translateX(-50%);width:900px;height:520px;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 50% 0%,rgba(127,176,255,.14),transparent 62%)}
+
+/* header */
+header{position:fixed;top:0;left:0;right:0;z-index:50;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  background:rgba(15,21,34,.78);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:28px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.02em;font-style:italic}
+.brand img{width:28px;height:28px;border-radius:8px}
+.nav nav{display:flex;gap:24px;font-size:14.5px;color:var(--muted)}
+.nav nav a:hover{color:var(--ink)}
+.nav .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;font-weight:600;transition:transform .15s,background .15s;cursor:pointer;border:0;font-family:var(--font)}
+.btn:active{transform:scale(.98)}
+.btn-white{background:linear-gradient(135deg,#a8c7fa,#7fb0ff);color:#0f1522}
+.btn-white:hover{background:linear-gradient(135deg,#c3d9ff,#93bcff)}
+ .btn-dark{background:#2a3752;color:var(--ink);border:1px solid var(--line)}
+.btn-dark:hover{background:#3a4c73}
+.btn-sm{height:38px;padding:0 18px;font-size:14px}
+.btn-lg{height:52px;padding:0 30px;font-size:16px}
+
+/* web-status pill (persistent motif) */
+.webpill{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:49;display:flex;align-items:center;gap:9px;
+  background:#0b101c;border:1px solid var(--line2);border-radius:999px;padding:8px 16px;font-size:13px;color:var(--muted);
+  box-shadow:0 12px 40px rgba(0,0,0,.5);white-space:nowrap}
+.webpill b{color:var(--ink);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);animation:pulse 2.2s infinite}
+.dot.sky{background:var(--sky);box-shadow:0 0 10px var(--sky)}
+.dot.pink{background:var(--pink);box-shadow:0 0 10px var(--pink)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* hero */
+.hero{position:relative;z-index:1;text-align:center;padding:196px 0 0}
+.badge{display:inline-flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line);
+  border-radius:999px;padding:7px 16px;font-size:13.5px;color:var(--muted)}
+.badge b{color:var(--ink)}
+h1{font-size:clamp(44px,7.4vw,100px);line-height:1.02;letter-spacing:-.033em;font-weight:560;margin:30px auto 0;max-width:980px}
+h1 .dim{color:var(--meta)}
+.lede{font-size:clamp(17px,2vw,21px);line-height:1.55;color:var(--muted);max-width:720px;margin:28px auto 0}
+.lede b{color:var(--ink);font-weight:600}
+.cta-row{display:flex;gap:12px;justify-content:center;margin-top:38px;flex-wrap:wrap}
+.trust{display:flex;gap:26px;justify-content:center;margin-top:22px;font-size:13.5px;color:var(--meta);flex-wrap:wrap}
+.trust span::before{content:"✓ ";color:var(--mint)}
+.note{font-family:"Segoe Print","Comic Sans MS",cursive;font-size:15px;color:var(--muted);transform:rotate(-3deg);display:inline-block}
+
+
+/* sections */
+section{position:relative;z-index:1;padding:170px 0 0}
+h2{font-size:clamp(36px,5.2vw,68px);line-height:1.06;letter-spacing:-.03em;font-weight:560;max-width:860px}
+h2 .dim{color:var(--meta)}
+.sub{font-size:20px;line-height:1.55;color:var(--muted);max-width:680px;margin-top:20px}
+.sub b{color:var(--ink);font-weight:600}
+.center{text-align:center}
+.center h2,.center .sub{margin-left:auto;margin-right:auto}
+
+/* needs-you */
+.blurfield{position:relative;margin-top:64px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  background:var(--bg2);min-height:520px;padding:44px}
+.ghost{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;
+  width:270px;filter:blur(3px);opacity:.55;font-size:13px;color:var(--muted)}
+.ghost b{display:block;color:var(--ink);font-size:14px;margin-bottom:5px}
+.g1{top:36px;left:4%}.g2{top:60px;right:5%}.g3{bottom:44px;left:9%}.g4{bottom:70px;right:10%}.g5{top:210px;left:2%}.g6{top:230px;right:2%}
+.approve{position:relative;z-index:2;max-width:520px;margin:70px auto;background:rgba(26,36,56,.94);backdrop-filter:blur(10px);
+  border:1px solid var(--line2);border-radius:20px;padding:28px;box-shadow:0 40px 90px rgba(0,0,0,.6)}
+.approve .k{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--meta);display:flex;justify-content:space-between}
+.approve h3{font-size:21px;margin:12px 0 8px;letter-spacing:-.01em}
+.approve p{color:var(--muted);font-size:15px;line-height:1.55}
+ .approve code{background:#0b101c;border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:13px;color:var(--mint)}
+.approve .row{display:flex;gap:10px;margin-top:22px}
+.stats{display:flex;gap:48px;justify-content:center;margin-top:56px;flex-wrap:wrap;text-align:center}
+.stats .n{font-size:44px;font-weight:600;letter-spacing:-.03em}
+.stats .l{color:var(--meta);font-size:14px;margin-top:4px}
+
+/* control plane */
+.plane{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:20px;margin-top:64px;align-items:stretch}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:30px}
+.panel h4{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--meta);margin-bottom:20px}
+.src{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);font-size:15px}
+.src:last-child{border-bottom:0}
+.src small{color:var(--meta)}
+.chip{font-size:11.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.chip.on{color:var(--mint);border-color:rgba(94,234,212,.4)}
+.core{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:radial-gradient(ellipse at 50% 38%,rgba(94,234,212,.13),transparent 65%),var(--bg2)}
+.core img{width:96px;height:96px;border-radius:24px}
+.core .t{font-size:24px;font-weight:650;letter-spacing:-.02em;margin-top:20px}
+.core p{color:var(--muted);font-size:15px;line-height:1.55;margin-top:10px;max-width:320px}
+.web-lines{margin-top:22px;font-size:13px;color:var(--meta)}
+
+/* bento */
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:34px;overflow:hidden;position:relative}
+.card h3{font-size:19px;font-weight:650;letter-spacing:-.01em}
+.card p{color:var(--muted);font-size:15.5px;line-height:1.6;margin-top:10px;max-width:440px}
+.card .demo{margin-top:28px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0b101c}
+.card .demo img{display:block;width:100%;height:auto}
+.mini{padding:22px;font-size:14px}
+.mini .line{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+.mini .line:last-child{border-bottom:0}
+.mini .line b{color:var(--ink);font-weight:600}
+.bar{height:8px;border-radius:99px;background:#2a3752;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sky),var(--mint))}
+
+/* changelog */
+.changes{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:60px}
+.change{border-top:1px solid var(--line2);padding-top:22px}
+.change h3{font-size:17px;font-weight:650}
+.change p{color:var(--muted);font-size:14.5px;line-height:1.6;margin-top:9px}
+.change .d{color:var(--meta);font-size:13px;margin-top:14px}
+.viewall{font-size:15px;color:var(--muted);border-bottom:1px solid var(--line2);padding-bottom:2px}
+.viewall:hover{color:var(--ink)}
+
+/* manifesto */
+.manifesto{background:#f3f6fc;color:#161e30;border-radius:30px;padding:clamp(36px,6vw,72px);margin-top:170px;position:relative;z-index:1}
+.manifesto .q{font-size:clamp(26px,3.4vw,40px);line-height:1.28;letter-spacing:-.02em;font-weight:560;max-width:760px}
+.manifesto .who{display:flex;align-items:center;gap:14px;margin-top:44px}
+.manifesto .who img{width:48px;height:48px;border-radius:50%}
+.manifesto .who b{display:block;font-size:16px}
+.manifesto .who small{color:#6f7f9e;font-size:14px}
+.manifesto .foot{color:#6f7f9e;font-size:15px;margin-top:26px;max-width:640px;line-height:1.6}
+
+/* aurora CTA */
+.aurora{margin-top:190px;padding:150px 24px;text-align:center;position:relative;z-index:1;overflow:hidden}
+.aurora::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:
+   radial-gradient(ellipse 60% 55% at 22% 30%,rgba(245,180,84,.26),transparent 65%),
+   radial-gradient(ellipse 55% 60% at 55% 15%,rgba(139,92,246,.34),transparent 65%),
+   radial-gradient(ellipse 60% 55% at 82% 35%,rgba(52,211,153,.26),transparent 65%),
+   linear-gradient(var(--bg),transparent 30%,transparent 70%,var(--bg))}
+.aurora h2{margin:0 auto}
+.aurora .sub{margin-left:auto;margin-right:auto}
+
+/* faq */
+.faq{display:grid;grid-template-columns:1fr 1.4fr;gap:64px;margin-top:0}
+.acc{border-top:1px solid var(--line)}
+.acc-item{border-bottom:1px solid var(--line)}
+.acc-btn{width:100%;background:none;border:0;color:var(--ink);font-family:var(--font);font-size:17px;font-weight:600;
+  text-align:left;padding:24px 4px;display:flex;justify-content:space-between;align-items:center;gap:20px;cursor:pointer}
+.acc-btn .pm{flex:none;width:30px;height:30px;border:1px solid var(--line2);border-radius:50%;display:grid;place-items:center;font-weight:400;color:var(--muted)}
+.acc-body{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.acc-body p{color:var(--muted);font-size:15.5px;line-height:1.65;padding:0 4px 26px;max-width:620px}
+.acc-item.open .acc-body{max-height:260px}
+
+/* star strip */
+.strip{margin-top:150px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg2);
+  padding:40px;display:flex;align-items:center;gap:32px;flex-wrap:wrap;position:relative;z-index:1}
+.strip h3{font-size:24px;letter-spacing:-.02em}
+.strip p{color:var(--muted);margin-top:8px;font-size:15.5px;max-width:560px;line-height:1.6}
+.strip .sp{flex:1}
+
+/* footer */
+footer{margin-top:150px;border-top:1px solid var(--line);padding:64px 0 0;position:relative;z-index:1}
+.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
+.foot-grid .tag{color:var(--muted);font-size:15px;line-height:1.6;margin-top:16px;max-width:300px}
+.foot-grid .tag b{color:var(--ink)}
+footer h5{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--meta);margin-bottom:18px;font-weight:600}
+footer ul{list-style:none}
+footer li{margin-bottom:12px}
+footer li a{color:var(--muted);font-size:15px}
+footer li a:hover{color:var(--ink)}
+.foot-bar{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);
+  margin-top:56px;padding:24px 0 32px;color:var(--meta);font-size:13.5px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.dot{animation:none}}
+
+@media(max-width:900px){
+  .nav nav{display:none}
+  .plane,.bento,.faq{grid-template-columns:1fr}
+  .changes{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  section{padding-top:110px}
+  .ghost{display:none}
+  .blurfield{padding:24px;min-height:0}
+  .approve{margin:24px auto}
+  .webpill{font-size:12px;top:70px}
+  .hero{padding-top:170px}
+}
+
+.meet{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;margin-top:64px;align-items:stretch}
+.meet .sheet{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line2);background:#101725}
+.meet .sheet img{display:block;width:100%;height:100%;object-fit:cover}
+.legs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.legcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;transition:border-color .2s,transform .2s}
+.legcard:hover{border-color:var(--line2);transform:translateY(-3px)}
+.legcard .no{font-size:12px;color:var(--sky);letter-spacing:.14em}
+.legcard h3{font-size:16px;margin:6px 0 5px}
+.legcard p{color:var(--muted);font-size:13.5px;line-height:1.55}
+
+
+/* ===== the window of each system (hero and demo share it) ===== */
+.os-row,.demo-row{display:flex;justify-content:center;margin:64px 0 16px}
+.demo-row{justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:44px}
+.os-switch{display:inline-flex;padding:4px;border:1px solid var(--line2);border-radius:999px;background:#0b101c}
+.os-switch button{border:0;background:none;color:var(--muted);font:600 14px/1 var(--font);min-height:36px;padding:0 18px;border-radius:999px;cursor:pointer}
+.os-switch button:hover{color:var(--ink)}
+.os-switch button[aria-checked="true"]{background:#2a3752;color:var(--ink)}
+.os-switch button:focus-visible,.btn:focus-visible,.acc-btn:focus-visible,a:focus-visible{outline:2px solid #a8c7fa;outline-offset:3px}
+.osw{position:relative;max-width:var(--wrap);margin:0 auto;overflow:hidden;text-align:left;background:#0f1522;box-shadow:0 60px 140px rgba(0,0,0,.65);
+  display:flex;flex-direction:column}
+.osw .shot{display:block;width:100%;height:auto}
+.osw-bar{position:relative;flex:none;display:flex;align-items:center;user-select:none}
+.osw-bar svg{display:block}
+/* Windows 11: the app colors its title bar itself (desktop-tauri/src-tauri/src/appearance.rs) */
+.osw[data-os="windows"]{border:1px solid #283349;border-radius:8px}
+.osw[data-os="windows"] .osw-bar{height:32px;background:#0f1522;color:#e6eaf2;font:400 12px/1 var(--font);padding-left:10px;gap:9px}
+.osw[data-os="windows"] .osw-icon{width:16px;height:16px;border-radius:3px}
+.osw[data-os="windows"] .osw-btns{margin-left:auto;display:flex;height:100%}
+.osw[data-os="windows"] .osw-btns i{width:46px;display:grid;place-items:center}
+/* macOS: the system's own title bar in dark mode */
+.osw[data-os="macos"]{border:1px solid #45474d;border-radius:11px}
+.osw[data-os="macos"] .osw-bar{height:28px;background:#2b2c30;border-bottom:1px solid #17181b;color:#dcdde0;font:600 13px/1 var(--font);justify-content:center}
+.osw[data-os="macos"] .osw-icon{display:none}
+.osw[data-os="macos"] .osw-btns{position:absolute;left:9px;display:flex;gap:8px}
+.osw[data-os="macos"] .osw-btns i{width:12px;height:12px;border-radius:50%}
+/* Linux: Ubuntu's desktop, dark */
+.osw[data-os="linux"]{border:1px solid #1b1b1b;border-radius:12px 12px 0 0}
+.osw[data-os="linux"] .osw-bar{height:38px;background:#2c2c2c;border-bottom:1px solid #1b1b1b;color:#f2f2f2;font:700 13px/1 var(--font);justify-content:center}
+.osw[data-os="linux"] .osw-icon{display:none}
+.osw[data-os="linux"] .osw-btns{position:absolute;right:8px;display:flex;gap:9px}
+.osw[data-os="linux"] .osw-btns i{width:22px;height:22px;border-radius:50%;background:#444;display:grid;place-items:center}
+/* the app's light theme takes the title bar with it */
+.osw[data-theme="light"][data-os="windows"]{border-color:#e5e7eb}
+.osw[data-theme="light"][data-os="windows"] .osw-bar{background:#fff;color:#111827}
+.osw[data-theme="light"][data-os="macos"] .osw-bar{background:#ececec;border-color:#d0d0d0;color:#3c3c3c}
+.osw[data-theme="light"][data-os="linux"] .osw-bar{background:#ebebeb;border-color:#d0d0d0;color:#2b2b2b}
+.osw[data-theme="light"][data-os="linux"] .osw-btns i{background:#d6d6d6}
+#demoApp{height:clamp(600px,78vh,760px)}
+.demo-wait{padding:60px 20px;text-align:center;color:var(--meta)}
+.demo-tag{border:1px solid rgba(245,180,84,.5);color:var(--pink);border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:600}
+.demo-foot{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:15px}
+@media(max-width:700px){
+  .os-row{margin-top:44px}
+  .hero.wrap{padding-left:20px;padding-right:20px}
+  .hero h1{margin-left:-16px;margin-right:-16px}
+  .os-switch button{padding:0 14px;min-height:42px}
+  #demoApp{height:640px}
+  .osw[data-os="windows"] .osw-btns i{width:38px}
+  h1{overflow-wrap:break-word}
+  .badge{max-width:100%;flex-wrap:wrap;justify-content:center}
+}
+
+/* ===== the spiders =====
+   They live BEHIND the page (z-index 0) and never take a click: assets/spider.js
+   finds the empty places and walks only there. */
+#webCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55}
+#spiderLayer{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#spiderLayer.front{z-index:40}
+#spiderLayer canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#spiderLayer .sp{position:absolute;left:0;top:0;will-change:transform}
+#spiderLayer .sp img{display:block;width:100%;height:auto;animation:bob 1.6s ease-in-out infinite alternate}
+#spiderLayer .sp.run img{animation-duration:.24s}
+@keyframes bob{from{transform:translateY(0) rotate(-1.2deg)}to{transform:translateY(-4px) rotate(1.2deg)}}
+#spiderLayer .baby{position:absolute;will-change:transform,opacity}
+#spiderLayer .baby img{display:block;width:100%}
+/* the opening: the first words come when the spider runs away */
+.hero>*{transition:opacity .6s ease,transform .6s ease}
+.opening .hero>*{transition:none;opacity:0!important;transform:translateY(14px)}
+#thread{position:fixed;left:26px;top:0;width:2px;height:0;z-index:0;pointer-events:none;
+  background:linear-gradient(var(--sky),var(--violet),var(--mint));opacity:.5;border-radius:2px}
+#threadSpider{position:fixed;left:12px;top:0;z-index:0;pointer-events:none;width:30px}
+#threadSpider img{display:block;width:100%}
+#startle{position:fixed;right:22px;bottom:22px;z-index:62;background:rgba(11,16,28,.88);border:1px solid var(--line2);
+  border-radius:999px;padding:9px 16px;font-size:13px;color:var(--muted);opacity:0;transition:opacity .4s;pointer-events:none}
+#startle.show{opacity:1}
+#startle b{color:var(--ink)}
+@media(max-width:900px){.meet{grid-template-columns:1fr}}
+@media(max-width:1290px){#thread,#threadSpider{display:none}} /* no free margin for it */
+@media (prefers-reduced-motion:reduce){#spiderLayer .sp img{animation:none}.hero>*{transition:none}}
+
+.webpill{transition:opacity .25s}.webpill.away{opacity:0;pointer-events:none}
+.foot-credit{color:var(--meta);font-size:13px}
+</style>
+</head>
+<body>
+<div class="spot"></div>
+<canvas id="webCanvas" aria-hidden="true"></canvas>
+<div id="spiderLayer" aria-hidden="true"></div>
+<div id="thread" aria-hidden="true"></div>
+<div id="threadSpider" aria-hidden="true"></div>
+<div id="startle" role="status">🕷️ spiders startled: <b id="startleN">0</b></div>
+<noscript><style>.rv{opacity:1;transform:none}</style><p style="padding:90px 24px 0;text-align:center">This page needs JavaScript. Lycosa is on <a data-link="github" href="https://github.com/abdra7/Lycosa" style="text-decoration:underline">GitHub</a>.</p></noscript>
+
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#"><img src="assets/logo.jpg" alt="Lycosa logo">Lycosa</a>
+    <nav>
+      <a href="#control">Control plane</a>
+      <a href="#demo">Demo</a>
+      <a href="#features">Features</a>
+      <a href="#releases">Releases</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="sp"></div>
+    <nav><a data-link="github" href="https://github.com/abdra7/Lycosa">GitHub</a></nav>
+    <a class="btn btn-white btn-sm" data-link="download" href="https://github.com/abdra7/Lycosa/releases/latest">Download</a>
+  </div>
+</header>
+
+<div class="webpill" id="webpill"><span class="dot"></span><span><b>4 sessions</b> working</span><span>·</span><span><b id="needCount">1</b> needs your approval</span></div>
+
+<main>
+  <!-- HERO -->
+  <div class="hero wrap">
+    <span class="note" style="margin-right:14px">built for people with too many AI tabs ↘</span><br>
+    <span class="badge">🕸️ <b>Local-first</b>&nbsp;· Windows, macOS &amp; Linux · MIT open source</span>
+    <h1>Your AI, in one place.<br><span class="dim">On your computer.</span></h1>
+    <p class="lede">Lycosa is <b>one local control plane</b> for your AI <b>sessions, models, files, and bots</b> —
+      for developers who already pay for plans, hold API keys, and run local models.</p>
+    <div class="cta-row">
+      <a class="btn btn-white btn-lg" data-link="download" href="https://github.com/abdra7/Lycosa/releases/latest">⬇ Download Lycosa</a>
+      <a class="btn btn-dark btn-lg" data-link="github" href="https://github.com/abdra7/Lycosa">★ Star on GitHub</a>
+    </div>
+    <div class="trust"><span>Free &amp; MIT licensed</span><span>No Lycosa server</span><span>Keys encrypted locally</span></div>
+
+    <div class="os-row rv"><div data-os-switch></div></div>
+    <div class="osw rv" id="heroWindow" data-os-window><img class="shot" data-shot="hero" width="1904" height="1190" alt=""></div>
+    <p style="margin-top:18px"><span class="note">↑ the real app, not a mockup</span></p>
+  </div>
+
+  <!-- NEEDS YOU -->
+  <section class="wrap center">
+    <h2 class="rv">Agents do the work.<br><span class="dim">You approve what matters.</span></h2>
+    <p class="sub rv">Sessions read, draft, and prepare on their own. Anything that changes a file
+      or runs a command <b>waits for your yes</b> — and every change can be undone.</p>
+
+    <div class="blurfield rv">
+      <div class="ghost g1"><b>Session · Storefront</b>Refactoring the checkout flow…</div>
+      <div class="ghost g2"><b>Knowledge · Store-Data</b>Found 6 passages about refunds</div>
+      <div class="ghost g3"><b>Bot · Research</b>Summarizing 14 sources</div>
+      <div class="ghost g4"><b>Workflow · Nightly</b>Tests passed, report drafted</div>
+      <div class="ghost g5"><b>Ollama · second PC</b>llama model ready</div>
+      <div class="ghost g6"><b>Usage</b>Tokens &amp; cost per model</div>
+
+      <div class="approve" id="approveCard">
+        <div class="k"><span>Needs you</span><span>1 of 1</span></div>
+        <h3>Apply this change?</h3>
+        <p>Session <b style="color:var(--ink)">Storefront</b> wants to edit <code>checkout.ts</code>
+           in a folder you allowed. The current version is saved first — Undo stays one click away.</p>
+        <div class="row">
+          <button class="btn btn-white btn-sm" id="approveBtn" style="height:42px;padding:0 22px">Approve</button>
+          <button class="btn btn-dark btn-sm" id="undoBtn" style="height:42px;padding:0 22px" disabled>Undo</button>
+        </div>
+        <p id="approveMsg" style="margin-top:16px;font-size:13.5px;color:var(--meta)">Try it — this card is live.</p>
+      </div>
+    </div>
+
+    <div class="stats rv" id="numbers"></div>
+  </section>
+
+  <!-- CONTROL PLANE -->
+  <section class="wrap" id="control">
+    <h2 class="rv">One web.<br><span class="dim">Every thread you own.</span></h2>
+    <p class="sub rv">Your plans, keys, local models, and other computers connect to <b>one place</b> —
+      and your sessions, bots, and workflows draw from all of them.</p>
+
+    <div class="plane">
+      <div class="panel rv">
+        <h4>Your sources</h4>
+        <div class="src"><span>ChatGPT plan<small> · official sign-in</small></span><span class="chip on">connected</span></div>
+        <div class="src"><span>Claude plan<small> · your Claude Code</small></span><span class="chip on">connected</span></div>
+        <div class="src"><span>API keys<small> · encrypted, never re-shown</small></span><span class="chip on">connected</span></div>
+        <div class="src"><span>Ollama · LM Studio<small> · this computer</small></span><span class="chip on">local</span></div>
+        <div class="src"><span>Second PC<small> · lends its models</small></span><span class="chip">node</span></div>
+        <div class="src"><span>Your documents<small> · searched by meaning</small></span><span class="chip">knowledge</span></div>
+      </div>
+      <div class="panel core rv">
+        <img src="assets/logo.jpg" alt="Lycosa">
+        <div class="t">Lycosa</div>
+        <p>The control plane on your machine. Routing, fallbacks, permissions,
+           approvals, Undo, and one usage view across everything.</p>
+        <div class="web-lines">🕸️ &nbsp;no Lycosa server in between&nbsp; 🕸️</div>
+      </div>
+      <div class="panel rv">
+        <h4>What runs on it</h4>
+        <div class="src"><span>Sessions<small> · side by side</small></span><span class="chip on">working</span></div>
+        <div class="src"><span>Bots<small> · name, job, permissions</small></span><span class="chip on">ready</span></div>
+        <div class="src"><span>Workflows<small> · agents on a board</small></span><span class="chip">scheduled</span></div>
+        <div class="src"><span>Knowledge<small> · any language</small></span><span class="chip on">indexed</span></div>
+        <div class="src"><span>MCP servers<small> · approved per call</small></span><span class="chip">yours</span></div>
+        <div class="src"><span>Usage<small> · tokens &amp; cost</small></span><span class="chip">tracked</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE DEMO (built from LYCOSA.demo by assets/demo.js) -->
+  <section class="wrap" id="demo">
+    <h2 class="rv">Click around.<br><span class="dim">It works like the app.</span></h2>
+    <p class="sub rv">A copy of Lycosa <span data-version></span> with example data. Open a session, approve a change, run a workflow.
+      <b>Nothing runs and nothing is sent.</b></p>
+    <div class="demo-row rv">
+      <span class="demo-tag">Interactive demo</span>
+      <div data-os-switch></div>
+    </div>
+    <div class="osw rv" id="demoWindow" data-os-window><div id="demoApp"><p class="demo-wait">Loading the demo…</p></div></div>
+    <div class="demo-foot rv"><span>This is a demo with example data. Download Lycosa for the real thing.</span>
+      <a class="btn btn-white btn-sm" data-link="download" href="https://github.com/abdra7/Lycosa/releases/latest">⬇ Download Lycosa</a></div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="wrap" id="features">
+    <h2 class="rv">Everything in one app.<br><span class="dim">Nothing else to install.</span></h2>
+    <p class="sub rv">The desktop app brings its own database and search engine.
+      Download, open, connect one account — <b>you are working in minutes</b>.</p>
+
+    <div class="bento" id="featureCards"></div>
+  </section>
+
+  <!-- RELEASES -->
+  <section class="wrap" id="releases">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap">
+      <h2 class="rv">Shipping in the open.</h2>
+      <a class="viewall" data-link="releases" href="https://github.com/abdra7/Lycosa/releases">View all releases →</a>
+    </div>
+    <div class="changes" id="releaseCards"></div>
+  </section>
+
+
+  <!-- MEET THE SPIDER -->
+  <section class="wrap" id="spider">
+    <h2 class="rv">Meet Lycosa.<br><span class="dim">Eight legs. One web.</span></h2>
+    <p class="sub rv">A wolf spider doesn't wait in a corner — it hunts. Lycosa the app works the same way:
+      <b>every leg on a different thread</b>, feeling every vibration, moving only when it matters.
+      The spiders on this page? They work here. Try to catch one.</p>
+    <div class="meet">
+      <div class="sheet rv"><img src="assets/spider/sheet.jpg" alt="Lycosa spider character sheet — front, side, back, underside and top views" loading="lazy"></div>
+      <div class="legs">
+        <div class="legcard rv"><div class="no">LEG 01</div><h3>Sessions</h3><p>Agent chats side by side, each on its own folder.</p></div>
+        <div class="legcard rv"><div class="no">LEG 02</div><h3>Models</h3><p>Plans, keys and local models in one list.</p></div>
+        <div class="legcard rv"><div class="no">LEG 03</div><h3>Files</h3><p>Allowed folders only. Undo on every change.</p></div>
+        <div class="legcard rv"><div class="no">LEG 04</div><h3>Bots</h3><p>Assistants with a name, a job, permissions.</p></div>
+        <div class="legcard rv"><div class="no">LEG 05</div><h3>Workflows</h3><p>Agents on a board, answers handed on.</p></div>
+        <div class="legcard rv"><div class="no">LEG 06</div><h3>Knowledge</h3><p>Your documents, searched by meaning.</p></div>
+        <div class="legcard rv"><div class="no">LEG 07</div><h3>Nodes</h3><p>Other computers lend their models.</p></div>
+        <div class="legcard rv"><div class="no">LEG 08</div><h3>Approvals</h3><p>Nothing moves without your yes.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANIFESTO -->
+  <div class="wrap">
+    <div class="manifesto rv">
+      <p class="q">“I had a Claude plan, a ChatGPT plan, API keys, and Ollama on a second
+        machine — and ten windows to hold them. Lycosa is the one place I actually wanted.”</p>
+      <div class="who">
+        <img src="assets/logo.jpg" alt="">
+        <div><b>@abdra7</b><small>Maker of Lycosa</small></div>
+      </div>
+      <p class="foot">Built in the open, sprint by sprint. Lycosa itself runs on Lycosa:
+        sessions for the code, bots for the docs, workflows for the releases.</p>
+    </div>
+  </div>
+
+  <!-- AURORA CTA -->
+  <div class="aurora">
+    <h2 class="rv">Close the other windows.</h2>
+    <p class="sub rv">Download Lycosa, connect the accounts you already have,
+      and let your sessions, files, and bots share one web.</p>
+    <div class="cta-row rv">
+      <a class="btn btn-white btn-lg" data-link="download" href="https://github.com/abdra7/Lycosa/releases/latest">⬇ Download Lycosa</a>
+      <a class="btn btn-dark btn-lg" data-link="github" href="https://github.com/abdra7/Lycosa">★ Star on GitHub</a>
+    </div>
+    <div class="trust rv"><span>Windows · macOS · Linux</span><span>MIT licensed</span><span>Pre-1.0, moving fast</span></div>
+  </div>
+
+  <!-- FAQ -->
+  <section class="wrap" id="faq" style="padding-top:60px">
+    <div class="faq">
+      <div>
+        <h2 class="rv">Questions,<br><span class="dim">answered plainly.</span></h2>
+        <p class="sub rv">Including the honest limits. If yours is missing,
+          <a data-link="issues" href="https://github.com/abdra7/Lycosa/issues" style="border-bottom:1px solid var(--line2)">open an issue</a>.</p>
+      </div>
+      <div class="acc rv" id="acc"></div>
+    </div>
+
+    <div class="strip rv">
+      <div>
+        <h3>Follow the build.</h3>
+        <p>Releases ship in the open. Star the repo to follow along — and to help the next
+           developer juggling ten AI windows find their way here.</p>
+      </div>
+      <div class="sp"></div>
+      <a class="btn btn-white btn-lg" data-link="github" href="https://github.com/abdra7/Lycosa">★ Star Lycosa</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="#"><img src="assets/logo.jpg" alt="Lycosa logo">Lycosa</a>
+        <p class="tag"><b>One local control plane</b> for your AI sessions, models, files, and bots.</p>
+      </div>
+      <div><h5>Product</h5><ul>
+        <li><a data-link="download" href="https://github.com/abdra7/Lycosa/releases/latest">Download</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#releases">Releases</a></li>
+        <li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h5>Resources</h5><ul>
+        <li><a data-link="guide" href="https://github.com/abdra7/Lycosa/blob/main/docs/GUIDE.md">User guide</a></li>
+        <li><a data-link="security" href="https://github.com/abdra7/Lycosa/blob/main/SECURITY.md">Security</a></li>
+        <li><a data-link="contributing" href="https://github.com/abdra7/Lycosa/blob/main/CONTRIBUTING.md">Contributing</a></li>
+        <li><a data-link="issues" href="https://github.com/abdra7/Lycosa/issues">Issues</a></li></ul></div>
+      <div><h5>Project</h5><ul>
+        <li><a data-link="github" href="https://github.com/abdra7/Lycosa">GitHub</a></li>
+        <li><a data-link="license" href="https://github.com/abdra7/Lycosa/blob/main/LICENSE">MIT License</a></li>
+        <li><a data-link="maker" href="https://github.com/abdra7">Maker</a></li></ul></div>
+    </div>
+    <div class="foot-bar">
+      <span>© 2026 Lycosa contributors · MIT licensed</span>
+      <span>Not affiliated with or endorsed by the providers it connects. <a href="assets/CREDITS.txt" style="text-decoration:underline">Credits</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ╔══════════════════════════════════════════════════════════════════════════╗
+   ║  LYCOSA DATA. Everything on this page that comes from the app.           ║
+   ║  When the app changes, change it HERE. The page builds itself from it.   ║
+   ║  The guide is WEBSITE_SYNC.md. Check: node tools/check-app.mjs <Lycosa>  ║
+   ╚══════════════════════════════════════════════════════════════════════════╝ */
+const LYCOSA = {
+
+  /* ---------- 1. THE RELEASE ----------
+     matchedTo: the released app version that this website was last checked against. */
+  app: {
+    version: '0.10.1',
+    released: '2026-12-29',
+    matchedTo: '0.10.1',
+    matchedOn: '2026-12-31',
+  },
+
+  /* ---------- 2. NUMBERS (the counters under the approval card) ---------- */
+  numbers: [
+    { id: 'providers',     value: 48, label: 'providers supported' },
+    { id: 'localPrograms', value: 7,  label: 'local model programs' },
+    { id: 'modes',         value: 4,  label: 'permission modes' },
+    { id: 'releases',      value: 15, label: 'releases shipped' },
+  ],
+
+  /* ---------- 3. LINKS ---------- */
+  links: {
+    download: 'https://github.com/abdra7/Lycosa/releases/latest',
+    releases: 'https://github.com/abdra7/Lycosa/releases',
+    github:   'https://github.com/abdra7/Lycosa',
+    guide:    'https://github.com/abdra7/Lycosa/blob/main/docs/GUIDE.md',
+    security: 'https://github.com/abdra7/Lycosa/blob/main/SECURITY.md',
+    contributing: 'https://github.com/abdra7/Lycosa/blob/main/CONTRIBUTING.md',
+    changes:  'https://github.com/abdra7/Lycosa/blob/main/CHANGELOG.md',
+    notices:  'https://github.com/abdra7/Lycosa/blob/main/THIRD_PARTY_NOTICES.md',
+    issues:   'https://github.com/abdra7/Lycosa/issues',
+    license:  'https://github.com/abdra7/Lycosa/blob/main/LICENSE',
+    maker:    'https://github.com/abdra7',
+  },
+
+  /* ---------- 4. THE REAL SCREENSHOTS ----------
+     Real pictures of the app, never drawn. Files: site/assets/shots/ */
+  shots: {
+    hero:      { src: 'assets/shots/cli.webp',       alt: 'The CLI page of Lycosa with four sessions side by side' },
+    cli:       { src: 'assets/shots/cli.webp',       alt: 'CLI sessions in Lycosa' },
+    workflows: { src: 'assets/shots/workflows.webp', alt: 'The Workflows page with four agents on a board' },
+    bots:      { src: 'assets/shots/bots.webp',      alt: 'The Bot page with four bots' },
+    knowledge: { src: 'assets/shots/knowledge.webp', alt: 'The Knowledge page with a collection of documents' },
+  },
+
+  /* ---------- 5. FEATURE CARDS ----------
+     Each card has a picture (shot) or a small list (rows). Only released features. */
+  features: [
+    { title: 'Sessions side by side', shot: 'cli',
+      text: 'Each session gets its own model, folder, history, and permission mode: Chat, Plan, Agent, or Autonomous. Run four at once; approve what matters.' },
+    { title: 'Workflows on a board', shot: 'workflows',
+      text: 'Put agents on a board, connect them, press Run. Answers hand off agent to agent; in a Git project each can work on its own branch.' },
+    { title: 'Bots with a job', shot: 'bots',
+      text: 'Make an assistant once, with a name, instructions, a model and permissions, and reuse it in any chat. A new bot can only talk until you say otherwise.' },
+    { title: 'Your files, searchable', shot: 'knowledge',
+      text: 'PDF, Word, Excel, PowerPoint, EPUB, Markdown and more: searched by meaning, by words, and by file name, in any language. The index stays home.' },
+    { title: 'A browser that asks first',
+      text: 'An agent can read websites in the Edge or Chrome of your computer. It is off until you turn it on, and it never types a password.',
+      rows: [['Websites on your list', 'read without asking'], ['Every other website', 'asks you'], ['Clicks, text, downloads', 'ask you'], ['Your home network', 'never']] },
+    { title: 'Agents that talk to you',
+      text: 'During longer work an agent shows its task list, and asks you when it needs a choice. While it waits for your answer, it uses no tokens.',
+      rows: [['Word, Excel, PowerPoint, PDF', 'read in its folder'], ['Several files, one change', 'one Undo'], ['A question from the agent', 'waits for you'], ['Task list', 'above the chat']] },
+    { title: 'Bring the plans you pay for',
+      text: "ChatGPT through OpenAI's official sign-in, Claude through your own Claude Code, OpenRouter, API keys, and local programs. Where a provider's terms say no, Lycosa says no too.",
+      rows: [['ChatGPT Plus / Pro', 'official sign-in'], ['Claude Pro / Max', 'your Claude Code'], ['API keys', 'AES-256-GCM'], ['Local models', '7 programs']] },
+    { title: 'See what it costs',
+      text: 'Tokens and cost per model for 7, 30, or 90 days, and where each number came from. An unknown cost stays unknown; an estimate says so.',
+      bars: [['Claude sessions', 'plan', 72], ['API keys', 'metered', 38], ['Local models', 'no bill', 54]] },
+  ],
+
+  /* ---------- 6. RELEASE CARDS ----------
+     The newest four, newest first. Take the words from CHANGELOG.md. */
+  releases: [
+    { version: '0.10.1', date: '2026-12-29', title: 'Usage and Settings', text: 'What each model used and cost, with the source of every number. One Settings menu, and a new Knowledge page.' },
+    { version: '0.10.0', date: '2026-12-29', title: 'Better tools for agents', text: 'A browser of its own, Word, Excel, PowerPoint and PDF files, questions to you and a task list. Long chats need far fewer tokens.' },
+    { version: '0.9.1',  date: '2026-12-27', title: 'Repairs from a full test', text: 'Three critical repairs for commands, Undo and approvals. Stop works for a plain answer too.' },
+    { version: '0.9.0',  date: '2026-12-26', title: 'Bots and web search', text: 'Assistants with a name, a job and their own permissions, and a web search that needs no key and asks first.' },
+  ],
+
+  /* ---------- 7. FAQ ---------- */
+  faq: [
+    { q: 'What is Lycosa?', a: 'A local-first desktop app that connects the AI plans, API keys, and local models you already have, and lets them work as sessions, bots, and workflows over your folders and documents, with approvals before changes and Undo after them.' },
+    { q: 'Is it free?', a: 'Yes, open source under the MIT license. You bring your own plans, keys, or local models. Lycosa has no subscription and no server that sees your data.' },
+    { q: 'Does it replace Claude Code or Codex?', a: 'No. It coordinates them alongside your other providers, documents, bots, and workflows, with one place for permissions, usage, and history. Your own Claude Code is one of the things it connects.' },
+    { q: 'Where does my data go?', a: "Chats, documents, and keys stay on the computer or server that runs Lycosa. With a cloud model, your text goes straight to that provider's official address; there is no Lycosa server in between. Keys are encrypted with AES-256-GCM and never shown again." },
+    { q: 'Why does my system warn me about the installer?', a: 'The installers are not code-signed yet. On Windows choose <i>More info → Run anyway</i>; on macOS right-click the app and choose <i>Open</i>.' },
+    { q: 'Can my team use it?', a: "Today there is one administrator, an audit log, and personal or shared model accounts; more users can't be added yet. Lycosa is built for a trusted home or office network, not the open internet, and there is no sandbox yet, so read commands before you approve them." },
+  ],
+
+  /* ---------- 8. THE SPIDER ----------
+     use3d: true shows the 3D spider, false the pictures of the first design.
+     To see the pictures: open the page with ?spider=pictures at the end.
+     waitMs: how long the opening waits for the 3D spider before the words come. */
+  spider: { use3d: true, model: 'assets/spider/lycosa-spider-v2.glb', baby: 'assets/spider/baby.webp', waitMs: 2200 },
+
+  /* ---------- 9. THE INTERACTIVE DEMO ----------
+     A copy of the app's pages with example data. Icons are the app's icon names.
+     A new page in the left menu: add it to menu, and a screen for it in
+     site/assets/demo.js (WEBSITE_SYNC.md, "A new page in the app"). */
+  demo: {
+    account: 'admin@lycosa.local · admin',
+    start: 'tasks',
+
+    menu: [
+      { id: 'nodes',     label: 'Nodes',     icon: 'nodes' },
+      { id: 'tasks',     label: 'CLI',       icon: 'terminal' },
+      { id: 'bots',      label: 'Bot',       icon: 'bot' },
+      { id: 'workflows', label: 'Workflows', icon: 'workflows' },
+      { id: 'knowledge', label: 'Knowledge', icon: 'knowledge' },
+    ],
+    settings: {
+      own: [
+        { id: 'usage',      label: 'Usage',      help: 'Tokens and costs of your models', icon: 'usage' },
+        { id: 'appearance', label: 'Appearance', help: 'Dark or light', icon: 'palette' },
+        { id: 'about',      label: 'About',      help: 'Version, license and links', icon: 'info' },
+      ],
+      system: [
+        { id: 'providers', label: 'Providers',     help: 'Model providers, plans and API keys', icon: 'providers' },
+        { id: 'admin',     label: 'Admin',         help: 'API keys and the audit log', icon: 'admin' },
+        { id: 'local',     label: 'This computer', help: 'Services, network, local node and data', icon: 'computer' },
+      ],
+    },
+
+    modes: [
+      { id: 'chat',       label: 'Chat',       help: 'No tools; plain answers through the selected route.' },
+      { id: 'plan',       label: 'Plan',       help: 'Reads and searches files; changes nothing.' },
+      { id: 'agent',      label: 'Agent',      help: 'Every change asks for your approval.' },
+      { id: 'autonomous', label: 'Autonomous', help: 'Changes run directly; deletes and overwrites still ask.' },
+    ],
+
+    /* The accounts and models to choose from. node: true runs on a computer of yours. */
+    models: [
+      { route: 'Account: Claude plan · studio-pc',  models: ['claude-sonnet-5', 'claude-opus-5'], effort: ['Default', 'Low', 'Medium', 'High'] },
+      { route: 'Account: Google Gemini · personal', models: ['gemini-3.1-flash-lite-preview'] },
+      { route: 'Account: OpenRouter · personal',    models: ['qwen/qwen3-coder'] },
+      { route: 'Selected provider / node',          models: ['qwen3:8b'], node: true },
+    ],
+
+    nodes: [
+      { name: 'studio-pc', status: 'online',  role: 'ai_compute', recommended: 'ai_compute (92%)', seen: 'just now', cpu: 18, ram: 46, disk: 58,
+        gpu: { name: 'NVIDIA GeForce RTX 4070', used: 31, vram: 44, text: '5.3 / 12.0 GB VRAM' }, models: ['qwen3:8b', 'llama3.2:3b'], tasks: 1 },
+      { name: 'laptop',    status: 'online',  role: 'hybrid', recommended: 'hybrid (71%)', seen: '12s ago',  cpu: 7,  ram: 61, disk: 73, models: ['llama3.2:3b'], tasks: 0 },
+      { name: 'homelab',   status: 'offline', role: 'knowledge', recommended: 'knowledge (64%)', seen: '3h ago',   cpu: null, ram: null, disk: null, models: [], tasks: 0 },
+    ],
+
+    cli: {
+      workspaces: ['Online store', 'Personal site'],
+      folder: 'C:\\Projects\\store',
+      sessions: [
+        { name: 'Storefront', mode: 'agent', tokens: 5614, model: 'claude-sonnet-5', folded: true, tasks: [['done', 'Read the checkout page'], ['working', 'Show the shipping costs earlier'], ['open', 'Run the tests']],
+          log: [
+            { you: 'Show the shipping costs before the last step of the checkout' },
+            { call: 'read_file', with: 'checkout.html' }, { result: 'read_file' },
+            { ask: 'edit_file', risk: 'write', args: { path: 'checkout.html', old_text: '<div id="total"></div>', new_text: '<div id="shipping"></div>\n<div id="total"></div>' }, then: 'edit' },
+          ] },
+        { name: 'Catalog', mode: 'plan', tokens: 3585, model: 'gemini-3.1-flash-lite-preview',
+          log: [ { you: 'Check products.csv for empty prices' }, { call: 'read_file', with: 'products.csv' }, { result: 'read_file' }, { says: 'Two products have no price: B-104 and B-117. The other 38 are complete.' } ] },
+        { name: 'Checkout', mode: 'plan', tokens: 3616, model: 'claude-sonnet-5',
+          log: [ { you: 'Find where the cart is used' }, { call: 'search_content', with: 'cart' }, { result: 'search_content' }, { says: 'The cart is used in three files: cart.js, checkout.html and header.html.' } ] },
+        { name: 'Tests', mode: 'agent', tokens: 3520, model: 'qwen/qwen3-coder',
+          log: [ { you: 'Run the tests' }, { ask: 'command', command: 'npm test', rule: 'npm test', then: 'tests' } ] },
+      ],
+      /* What happens after a yes, and after a new prompt in each mode. */
+      after: {
+        edit:  [ { result: 'edit_file', changed: 'modified checkout.html', undo: true }, { says: 'The shipping costs now stand above the total. The version from before is saved, so you can undo it.' } ],
+        tests: [ { output: '12 passed, 0 failed in 3.4 s', exit: 0 }, { says: 'All 12 tests pass.' } ],
+        file:  [ { result: 'create_file', changed: 'created notes.md', undo: true }, { says: 'Done. This is an example answer: in the real app, the model you chose writes it.' } ],
+        no:    [ { says: 'OK, I changed nothing. What should I do instead?' } ],
+      },
+      prompt: {
+        chat:       [ { says: 'This is an example answer. In the real app, your words go to the model you chose, and its answer appears here.' } ],
+        plan:       [ { call: 'list_directory', with: '.' }, { result: 'list_directory' }, { call: 'read_file', with: 'README.md' }, { result: 'read_file' }, { says: 'I read the folder and changed nothing. This is an example answer: in the real app, the model you chose writes it.' } ],
+        agent:      [ { call: 'list_directory', with: '.' }, { result: 'list_directory' }, { ask: 'create_file', risk: 'write', args: { path: 'notes.md', content: '# Notes\nWritten by the agent after your yes.' }, then: 'file' } ],
+        autonomous: [ { call: 'list_directory', with: '.' }, { result: 'list_directory' }, { result: 'create_file', changed: 'created notes.md', undo: true }, { says: 'Done without a question, because the file is new. This is an example answer.' } ],
+      },
+    },
+
+    bots: {
+      mine: [
+        { name: 'Store Assistant', icon: 'bot',    color: null,      mode: 'chat',  model: 'claude-sonnet-5', on: true,  about: 'Answer questions about our store. Be friendly and short.',
+          chat: [['you', 'Do we ship on Saturdays?'], ['bot', 'Yes. Orders before 12:00 on Saturday leave the same day.']] },
+        { name: 'File Helper',     icon: 'folder', color: '#f59e0b', mode: 'agent', model: 'claude-sonnet-5', on: true,  about: "Keeps the store's files in order.", chat: [] },
+        { name: 'Order Helper',    icon: 'chat',   color: '#10b981', mode: 'chat',  model: 'qwen3:8b on studio-pc', on: true, about: 'Answers questions about orders.', chat: [] },
+        { name: 'Product Writer',  icon: 'code',   color: '#8b5cf6', mode: 'chat',  model: 'gemini-3.1-flash-lite-preview', on: false, about: 'Writes the texts of the products.', chat: [] },
+      ],
+      templates: [
+        { name: 'General Chat Bot',    icon: 'chat',   color: '#8e7ce6', mode: 'chat',  about: 'A versatile chatbot for any topic.' },
+        { name: 'Document Q&A',        icon: 'file',   color: '#5b8def', mode: 'chat',  about: 'Ask questions about your documents.' },
+        { name: 'Research Bot',        icon: 'search', color: '#2ba8a0', mode: 'agent', about: 'Search and summarize information.' },
+        { name: 'Developer Assistant', icon: 'wrench', color: '#3fa66b', mode: 'agent', about: 'Help with development tasks.' },
+        { name: 'Task Automator',      icon: 'bolt',   color: '#d99a2b', mode: 'agent', about: 'Automate repetitive tasks.' },
+      ],
+      answer: 'This is an example answer. In the real app, this bot answers with its own instructions and model.',
+    },
+
+    workflow: {
+      name: 'Build a website store.',
+      prompt: 'Plan a small online shop for handmade bags.',
+      agents: [
+        { id: 'a', name: 'Create Storefront',        color: '#3b82f6', job: 'Design and build the pages of the store.',          tokens: 46, says: 'Four pages: home, products, cart, checkout. The header and footer are shared.' },
+        { id: 'b', name: 'Add Product Catalog',      color: '#10b981', job: "Add the products from the store's files.",          tokens: 91, after: 'a', says: '40 products added in 5 groups. Two have no price yet: B-104 and B-117.' },
+        { id: 'c', name: 'Configure Store',          color: '#f59e0b', job: 'Set up prices, shipping and payment.',              tokens: 89, after: 'b', says: 'Shipping is 15 SAR, free from 200 SAR. The two products without a price are hidden.' },
+        { id: 'd', name: 'Generate Website Preview', color: '#8b5cf6', job: 'Put it together and show a preview.',               tokens: 90, after: 'c', says: 'The preview is ready: 4 pages, 38 products, one open point (two missing prices).' },
+      ],
+    },
+
+    knowledge: [
+      { name: 'Store-Data', about: 'Files of the online store', type: 'Keyword search', docs: [
+        { file: 'store-faq.md', kb: 2.1, text: ['Opening hours: Sunday to Thursday, 9:00 to 18:00.', 'You can pay by card, by bank transfer, or in cash when you pick up your order.'] },
+        { file: 'returns.md',   kb: 1.4, text: ['You can send a product back within 14 days. The refund comes to the card you paid with.', 'A product with a fault is replaced, and we pay for the way back.'] },
+        { file: 'shipping.md',  kb: 1.1, text: ['Shipping costs 15 SAR, and is free from 200 SAR.', 'An order before 12:00 leaves the same day and arrives in 1 to 3 days.'] },
+        { file: 'products.csv', kb: 3.8, text: ['sku: B-100 | name: Canvas bag | price: 39', 'sku: B-101 | name: Leather belt | price: 29', 'sku: B-102 | name: Wool scarf | price: 24'] },
+      ] },
+      { name: 'Team-Handbook', about: 'How we work', type: 'Keyword search', docs: [
+        { file: 'first-week.md', kb: 1.9, text: ['In your first week you get a laptop, a mail address and a key for the office.'] },
+        { file: 'holidays.md',   kb: 0.8, text: ['You have 21 days of holiday a year. Ask for them two weeks before.'] },
+      ] },
+    ],
+    question: 'send a product back',
+
+    usage: {
+      prices: 'Public prices looked up on Dec 29, 2026.',
+      /* tokens in millions for 30 days; cost as the app writes it */
+      models: [
+        { provider: 'Claude plan', logo: 'claude',     model: 'claude-sonnet-5',               tokens: 32.9, cost: 24.27, note: 'in your plan', source: 'In your plan' },
+        { provider: 'Gemini',      logo: 'gemini',     model: 'gemini-3.1-flash-lite-preview', tokens: 19.2, cost: 3.48,  note: 'public price', source: 'From public prices' },
+        { provider: 'OpenRouter',  logo: 'openrouter', model: 'qwen/qwen3-coder',              tokens: 7.6,  cost: 2.61,  note: 'billed',       source: 'Billed, reported by the provider' },
+        { provider: 'Ollama',      logo: 'ollama',     model: 'qwen3:8b',                      tokens: 5.9,  cost: null,  note: 'your computer', word: 'no bill', source: 'Your own computer, no bill' },
+        { provider: 'Claude plan', logo: 'claude',     model: 'claude-opus-5',                 tokens: 3.6,  cost: 7.47,  note: 'in your plan', source: 'In your plan' },
+      ],
+      /* how busy each of the last 30 days was, 0 to 10 */
+      days: [1, 2, 0, 3, 3, 2, 1, 0, 2, 4, 6, 2, 2, 0, 1, 3, 6, 8, 5, 2, 1, 4, 7, 10, 9, 6, 2, 9, 8, 5],
+      requests: 6693, failed: 14, stopped: 6, cached: '41.7M', output: '3.08M', reasoning: '487K',
+    },
+
+    /* The provider list. The number of names must be the number of providers above. */
+    providers: {
+      default: 'Default: Claude subscription · studio-pc · claude-sonnet-5',
+      connected: ['Claude subscription', 'Google Gemini', 'OpenRouter', 'Ollama'],
+      groups: [
+        { title: 'Cloud', help: 'Hosted APIs and gateways, billed by the provider to your own account.', chip: 'Cloud',
+          names: 'Anthropic (Claude) | Arcee AI | Cerebras | DeepInfra | DeepSeek | Fireworks AI | GMI Cloud | Google Gemini | Groq | Hugging Face Inference Providers | Kilo Code Gateway | Kimi (Moonshot AI) | Meta Model API | MiniMax (API or M Plan) | MiniMax (China) | Mistral AI | Nebius Token Factory | NovitaAI | NVIDIA Build (NIM) | Ollama Cloud | OpenAI | OpenCode Zen | OpenRouter | Qwen (Alibaba Cloud Model Studio) | StepFun | Tencent TokenHub | Together AI | Vercel AI Gateway | xAI (Grok) | Xiaomi MiMo | Z.ai (GLM)' },
+        { title: 'On your network', help: 'Runtimes on this computer or your local network. Nothing leaves it.', chip: 'Local',
+          names: 'ClawRouter | Jan | LiteLLM proxy | llama.cpp (llama-server) | LM Studio | LocalAI | Ollama | OpenAI-compatible endpoint | SGLang | vLLM' },
+        { title: 'Subscription plans', help: 'Plans you already pay for, used with their own key or sign-in.', chip: 'Your plan',
+          names: 'Alibaba Cloud Coding Plan | Alibaba Cloud Token Plan | ChatGPT plan (Sign in with ChatGPT) | Claude subscription | Command Code Provider | OpenCode Go (subscription) | Z.ai GLM Coding Plan' },
+      ],
+    },
+  },
+};
+/* ═══════════════════════════ END OF LYCOSA DATA ═══════════════════════════ */
+</script>
+<script src="assets/site.js"></script>
+<script src="assets/app/app-icons.js" defer></script>
+<script src="assets/demo.js" defer></script>
+<script src="assets/spider.js" defer></script>
+</body>
+</html>

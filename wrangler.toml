@@ -1,0 +1,5 @@
+# Cloudflare Pages: the Lycosa website. Only the folder "site" is published.
+# Deploy with:  npx wrangler pages deploy
+name = "lycosa"
+compatibility_date = "2026-12-31"
+pages_build_output_dir = "site"

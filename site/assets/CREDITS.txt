@@ -1,0 +1,7 @@
+Work of others on this website
+
+three.js (in spider/spider3d.js)          MIT License, Copyright 2010-2026 three.js authors
+Draco decoder (vendor/draco)              Apache License 2.0, Copyright Google LLC
+Solar Linear Icons (app/app-icons.js)     CC BY 4.0, Solar Icons (480 Design), https://creativecommons.org/licenses/by/4.0/
+                                          The shapes are unchanged; their color became the color of the text.
+Provider logos (app/logos)                They belong to their companies and only show whose numbers stand beside them.
