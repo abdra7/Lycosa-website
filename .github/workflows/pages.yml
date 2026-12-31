@@ -13,16 +13,23 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  publish:
+  # Two jobs, not one: right after the upload GitHub's list doesn't always have it yet
+  # ("No artifacts named github-pages"). The start of the second job gives it time, and
+  # "Re-run failed jobs" repeats only the publishing.
+  pack:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v5
