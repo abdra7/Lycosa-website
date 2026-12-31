@@ -51,7 +51,7 @@ Only released features belong on the website. A feature that is still in a sprin
 4. Change each `DIFF` with the table above.
 5. Read the new part of `CHANGELOG.md`. For each entry under *Added* and *Changed*, ask: does a visitor want to know this? Then change the feature cards, the FAQ and the demo.
 6. Run step 3 again until it says "The website matches this version of the app."
-7. Only once, when the website has its address: in `site/index.html`, search for `SHARE PICTURE` and write the full address in front of `assets/share.jpg`.
+7. Only if the website moves to another address: in `site/index.html`, search for `SHARE PICTURE` and change the address in the two lines below it.
 8. Test with the checklist below, then publish (README-DEPLOY.md).
 
 ### A new page in the app
